@@ -38,7 +38,7 @@
     "oxlint": "^1.90.0",
     "release-please": "^17.11.2",
     "turbo": "^2.11.10",
-    "ultracite": "8.2.0"
+    "ultracite": "8.3.1"
   },
   "commitlint": {
     "extends": [
@@ -79,7 +79,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.22.0",
+  "packageManager": "pnpm@12.24.0",
   "prisma": {
     "schema": "packages/db/prisma/schema.prisma"
   }
