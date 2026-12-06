@@ -17,7 +17,7 @@ allowBuilds:
 minimumReleaseAge: 10080
 
 overrides:
-  "@sanity/visual-editing>@types/react": 19.3.0
+  "@sanity/visual-editing>@types/react": 19.3.3
   "@sanity/visual-editing>@types/react-dom": 19.3.0
 
 publicHoistPattern:
