@@ -35,6 +35,8 @@ export default withSentryConfig(nextConfig, {
   project: "kentonduprey-site",
   release: {
     create: isProduction,
+    // On Vercel the plugin creates a deploy by default; without a created release that 404s.
+    ...(isProduction ? {} : { deploy: false }),
     ...(process.env.SENTRY_RELEASE ? { name: process.env.SENTRY_RELEASE } : {}),
     // `vercel deploy` builds remotely without a .git dir, so the deploying
     // workflow passes the commit SHA in explicitly.
@@ -51,7 +53,8 @@ export default withSentryConfig(nextConfig, {
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
   sourcemaps: {
-    disable: !isProduction,
+    injectDebugIds: isProduction,
+    upload: isProduction,
   },
 
   // For all available options, see:
