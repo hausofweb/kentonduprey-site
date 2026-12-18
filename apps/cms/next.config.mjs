@@ -37,7 +37,6 @@ export default withSentryConfig(nextConfig, {
   sourcemaps: {
     disable: !isProduction,
   },
-  tunnelRoute: "/monitoring",
   webpack: {
     automaticVercelMonitors: true,
     treeshake: {
