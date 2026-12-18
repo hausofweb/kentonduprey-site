@@ -2,9 +2,8 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const CMS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CMS_DIR = path.join(import.meta.dirname, "..");
 const MIGRATIONS_DIR = path.join(CMS_DIR, "migrations");
 
 try {
@@ -13,7 +12,7 @@ try {
   // no .env file — rely on already-set environment variables (e.g. in CI)
 }
 
-function parseArgs(argv) {
+const parseArgs = (argv) => {
   const args = {};
   for (const [index, value] of argv.entries()) {
     if (value === "--dataset") {
@@ -25,7 +24,7 @@ function parseArgs(argv) {
     }
   }
   return args;
-}
+};
 
 const parsed = parseArgs(process.argv.slice(2));
 const { dataset, dryRun } = parsed;
@@ -38,8 +37,8 @@ if (!dataset) {
   process.exit(1);
 }
 
-const TS_EXTENSION = /\.ts$/;
-const TIMESTAMP_PREFIX = /^\d{14}-/;
+const TS_EXTENSION = /\.ts$/u;
+const TIMESTAMP_PREFIX = /^\d{14}-/u;
 
 const migrationFiles = readdirSync(MIGRATIONS_DIR).filter((file) =>
   file.endsWith(".ts")
@@ -58,7 +57,7 @@ if (unprefixed.length > 0) {
 // Timestamp prefixes determine run order, not alphabetical filename order.
 const migrationIds = migrationFiles
   .map((file) => file.replace(TS_EXTENSION, ""))
-  .sort();
+  .toSorted();
 
 if (migrationIds.length === 0) {
   console.log("No migrations found.");
