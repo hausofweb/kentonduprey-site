@@ -14,4 +14,7 @@ init({
 
   // Adjust this value in production, or use tracesSampler for greater control
   tracesSampleRate: 1,
+
+  // Send events through this app's server so ad-blockers don't drop them (served by serveTunnelIntegration).
+  tunnel: true,
 });

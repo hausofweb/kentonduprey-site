@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.VERCEL_ENV === "production";
 
+// No release is created outside production, but @sentry/nextjs drops the release options when the
+// release has no name, and on Vercel the plugin then creates a deploy for the missing release
+// ("Failed to create deploy: 404"). An empty fallback name keeps these options without tagging
+// events with a release, and every release step is off.
+const nonProductionRelease = {
+  deploy: false,
+  finalize: false,
+  name: process.env.SENTRY_RELEASE ?? "",
+  setCommits: false,
+} as const;
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["kd.hausofweb.dev"],
   experimental: {
@@ -46,19 +57,15 @@ export default withSentryConfig(nextConfig, {
           },
         }
       : {}),
+    ...(isProduction ? {} : nonProductionRelease),
   },
   sentryUrl: "https://sentry.hausofweb.com",
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
   sourcemaps: {
-    disable: !isProduction,
+    injectDebugIds: isProduction,
+    upload: isProduction,
   },
-
-  // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
-  // This can increase your server load as well as your hosting bill.
-  // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
-  // side errors will fail.
-  tunnelRoute: "/monitoring",
 
   // For all available options, see:
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/

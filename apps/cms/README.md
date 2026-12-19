@@ -1,36 +1,34 @@
-# Mantine Next.js template
+# @kduprey/cms
 
-This is a template for [Next.js](https://nextjs.org/) app router + [Mantine](https://mantine.dev/). If you want to use pages router instead, see [next-pages-template](https://github.com/mantinedev/next-pages-template).
+[Sanity Studio](https://www.sanity.io/studio) embedded in a [Next.js](https://nextjs.org/) app.
 
-## Features
+## Scripts
 
-This template comes with the following features:
+Run with `pnpm --filter @kduprey/cms <script>`.
 
-- [PostCSS](https://postcss.org/) with [mantine-postcss-preset](https://mantine.dev/styles/postcss-preset)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Storybook](https://storybook.js.org/)
-- [Jest](https://jestjs.io/) setup with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro)
-- ESLint setup with [eslint-config-mantine](https://github.com/mantinedev/eslint-config-mantine)
+### Build and dev
 
-## npm scripts
+- `dev` – start the dev server on port 3402
+- `build` – bundle the app for production
+- `start` – serve the production build
+- `analyze` – analyze the bundle with [@next/bundle-analyzer](https://www.npmjs.com/package/@next/bundle-analyzer)
 
-### Build and dev scripts
+### Quality
 
-- `dev` – start dev server
-- `build` – bundle application for production
-- `analyze` – analyzes application bundle with [@next/bundle-analyzer](https://www.npmjs.com/package/@next/bundle-analyzer)
+- `typecheck` – check TypeScript types
+- `lint` – run [Ultracite](https://www.ultracite.ai/) (oxlint + oxfmt)
+- `lint:fix` – auto-fix lint and formatting issues with Ultracite
+- `test` – run `lint` and `typecheck`
 
-### Testing scripts
+### Content migrations
 
-- `typecheck` – checks TypeScript types
-- `lint` – runs ESLint
-- `prettier:check` – checks files with Prettier
-- `jest` – runs jest tests
-- `jest:watch` – starts jest watch
-- `test` – runs `jest`, `prettier:check`, `lint` and `typecheck` scripts
+See [migrations/README.md](migrations/README.md).
 
-### Other scripts
+- `migration:create` – scaffold a new migration
+- `migration` / `migration:prod` – dry-run all migrations against staging / production
+- `migration:live` / `migration:live:prod` – run all migrations against staging / production
 
-- `storybook` – starts storybook dev server
-- `storybook:build` – build production storybook bundle to `storybook-static`
-- `prettier:write` – formats all files with Prettier
+### Datasets
+
+- `pullContent` – copy the production dataset into staging
+- `publishContent` – copy the staging dataset into production
