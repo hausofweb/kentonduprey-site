@@ -1,38 +1,30 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const MIGRATIONS_DIR = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "migrations"
-);
+const MIGRATIONS_DIR = path.join(import.meta.dirname, "..", "migrations");
 
-const NON_ALPHANUMERIC = /[^a-z0-9]+/g;
-const LEADING_TRAILING_DASHES = /^-+|-+$/g;
-const NON_DIGIT = /\D/g;
+const NON_ALPHANUMERIC = /[^a-z0-9]+/gu;
+const LEADING_TRAILING_DASHES = /^-+|-+$/gu;
+const NON_DIGIT = /\D/gu;
 
-function toKebabCase(name) {
-  return name
+const toKebabCase = (name) =>
+  name
     .toLowerCase()
-    .replace(NON_ALPHANUMERIC, "-")
-    .replace(LEADING_TRAILING_DASHES, "");
-}
+    .replaceAll(NON_ALPHANUMERIC, "-")
+    .replaceAll(LEADING_TRAILING_DASHES, "");
 
 // Timestamp prefix (not an incrementing counter) so two branches creating a
 // migration off the same base don't collide on the same ID — matches the
 // convention used by packages/db/prisma/migrations.
-function timestampPrefix() {
-  return new Date().toISOString().replace(NON_DIGIT, "").slice(0, 14);
-}
+const timestampPrefix = () =>
+  new Date().toISOString().replaceAll(NON_DIGIT, "").slice(0, 14);
 
-function titleCase(name) {
-  return name
+const titleCase = (name) =>
+  name
     .split("-")
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
-}
 
 const rawName = process.argv.slice(2).find((arg) => arg !== "--");
 if (!rawName) {
