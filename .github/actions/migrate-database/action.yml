@@ -51,7 +51,7 @@ runs:
         VERCEL_TOKEN: ${{ inputs.vercel-token }}
         VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
         VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}
-      run: npx vercel@59.18.0 pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN"
+      run: npx vercel@65.17.0 pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN"
 
     # DATABASE_URL must be set before install: prisma.config.ts resolves it
     # eagerly whenever an install-time `prisma generate` runs.

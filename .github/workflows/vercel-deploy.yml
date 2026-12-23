@@ -101,7 +101,7 @@ jobs:
           # on the right side of an assignment (url=$(...)) fails - the
           # exit code has to be checked explicitly, or a failed Vercel
           # build silently reports this step as passing.
-          if ! url=$(npx vercel@59.18.0 "${args[@]}" | tee /dev/stderr | grep -m1 -Eo 'https://[^[:space:]]+\.vercel\.app'); then
+          if ! url=$(npx vercel@65.17.0 "${args[@]}" | tee /dev/stderr | grep -m1 -Eo 'https://[^[:space:]]+\.vercel\.app'); then
             exit 1
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
@@ -117,4 +117,4 @@ jobs:
           # deployment.
           # --scope: a team-scoped token can't resolve the personal account
           # `inspect` defaults to, which fails with "User not found".
-          npx vercel@59.18.0 inspect "$url" --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID" --wait --timeout=15m
+          npx vercel@65.17.0 inspect "$url" --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID" --wait --timeout=15m
