@@ -1,0 +1,72 @@
+name: Migrate database
+description: >
+  Applies pending Prisma migrations to the production database. Runs once before the Vercel deploys, so three parallel builds never race on the same database and no build ships code ahead of its schema. Requires the repository to already be checked out.
+inputs:
+  environment:
+    description: GitHub Environment the calling job runs under (only production is supported)
+    required: true
+  vercel-token:
+    description: Vercel token used to pull the project's environment, which holds DATABASE_URL
+    required: true
+  vercel-org-id:
+    description: Vercel team ID
+    required: true
+  vercel-project-id:
+    description: Vercel project whose environment holds DATABASE_URL
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # production also requires no head_ref, so a PR whose head branch is named
+    # "production" (e.g. a back-merge) can't reach it.
+    - name: Refuse an environment the branch can't migrate
+      shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+        HEAD_REF: ${{ github.head_ref }}
+        REF_NAME: ${{ github.ref_name }}
+      run: |
+        if [ "$ENVIRONMENT" = production ] && [ -z "$HEAD_REF" ] && [ "$REF_NAME" = production ]; then
+          exit 0
+        fi
+        echo "'$ENVIRONMENT' cannot be migrated from '${HEAD_REF:-$REF_NAME}'" >&2
+        exit 1
+
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v6
+      with:
+        run_install: false
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26.x
+        cache: pnpm
+
+    - name: Pull Vercel environment
+      shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+        VERCEL_TOKEN: ${{ inputs.vercel-token }}
+        VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
+        VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}
+      run: npx vercel@59.18.0 pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN"
+
+    # DATABASE_URL must be set before install: prisma.config.ts resolves it
+    # eagerly whenever an install-time `prisma generate` runs.
+    - name: Install the database package
+      shell: bash
+      run: |
+        set -a
+        . ./.vercel/.env.production.local
+        set +a
+        pnpm i --frozen-lockfile --filter @kduprey/db...
+
+    - name: Apply pending migrations
+      shell: bash
+      run: |
+        set -a
+        . ./.vercel/.env.production.local
+        set +a
+        pnpm --filter @kduprey/db migrate:deploy
