@@ -4,13 +4,16 @@ on:
   push:
     branches:
       - production
-      - next
-      - beta
-      - "*.x"
   workflow_dispatch: {}
 
 permissions:
   contents: read
+
+# Queued, never cancelled: two overlapping production releases could
+# otherwise migrate and deploy out of order.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -49,7 +52,7 @@ jobs:
           run_install: false
 
       - name: Install dependencies
-        run: pnpm i
+        run: pnpm i --frozen-lockfile
 
       - name: Audit dependencies for known vulnerabilities
         run: pnpm audit || true
@@ -80,7 +83,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES_FILE" --target "$GITHUB_SHA" ${{ github.ref_name == 'beta' && '--prerelease' || '' }}
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES_FILE" --target "$GITHUB_SHA"
           fi
 
           if [ "$GITHUB_REF_NAME" = "production" ]; then
@@ -93,10 +96,13 @@ jobs:
 
   # Migrations run once here rather than inside each app's Vercel build, so
   # three parallel builds never race on the same database.
+  # A failed migration skips every deploy instead of shipping code ahead of
+  # its schema.
   migrate:
-    name: Apply database migrations
+    name: Migrate database
     needs: release
     if: needs.release.outputs.published_production == 'true'
+    environment: production
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -106,38 +112,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: ./.github/actions/migrate-database
         with:
-          node-version: 26.x
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          run_install: false
-
-      - name: Pull Vercel environment
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID_ADMIN }}
-        run: npx vercel@59.18.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      # DATABASE_URL must be set before install: prisma.config.ts resolves it
-      # eagerly whenever an install-time `prisma generate` runs.
-      - name: Install dependencies
-        run: |
-          set -a
-          . ./.vercel/.env.production.local
-          set +a
-          pnpm i
-
-      - name: Apply pending migrations
-        run: |
-          set -a
-          . ./.vercel/.env.production.local
-          set +a
-          pnpm --filter @kduprey/db migrate:deploy
+          environment: production
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ vars.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ vars.VERCEL_PROJECT_ID_ADMIN }}
 
   deploy-frontend:
     name: Deploy frontend

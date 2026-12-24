@@ -10,14 +10,17 @@ if (!GITHUB_REPOSITORY) {
     "GITHUB_REPOSITORY is not set — this script must run in GitHub Actions."
   );
 }
+
 if (!GITHUB_TOKEN) {
   throw new Error("GITHUB_TOKEN is not set.");
 }
+
 if (!GITHUB_OUTPUT) {
   throw new Error(
     "GITHUB_OUTPUT is not set — this script must run in a GitHub Actions step."
   );
 }
+
 if (!GITHUB_REF_NAME) {
   throw new Error(
     "GITHUB_REF_NAME is not set — this script must run on a branch push."
@@ -29,9 +32,9 @@ const targetBranch = GITHUB_REF_NAME;
 const isPrerelease = targetBranch === "beta";
 
 const github = await GitHub.create({
-  defaultBranch: targetBranch,
   owner,
   repo,
+  defaultBranch: targetBranch,
   token: GITHUB_TOKEN,
 });
 
@@ -56,6 +59,7 @@ const tag = `v${version}`;
 const notesFile = "release-notes.md";
 
 writeFileSync(notesFile, releasePullRequest.body.notes());
+
 appendFileSync(
   GITHUB_OUTPUT,
   `released=true\nversion=${version}\ntag=${tag}\nnotes_file=${notesFile}\n`
