@@ -1,5 +1,0 @@
-{
-  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,md,mdx,yaml,yml}": [
-    "pnpm exec ultracite fix"
-  ]
-}
