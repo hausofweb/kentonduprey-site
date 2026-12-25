@@ -134,3 +134,6 @@ dist
 # prisma client
 packages/db/src/generated*
 *.tar.gz
+
+# claude code
+.claude/worktrees/
