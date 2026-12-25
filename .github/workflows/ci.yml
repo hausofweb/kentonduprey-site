@@ -12,6 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    # prisma.config.ts requires DATABASE_URL for the install-time
+    # `prisma generate`, which never connects to it.
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/db
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -19,23 +23,52 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 26.x
-          registry-url: "https://registry.npmjs.org"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile
+
+      - name: Validate PR commits with commitlint
+        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/db
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
           run_install: false
 
-      - name: Install commitlint
-        run: |
-          pnpm install conventional-changelog-conventionalcommits commitlint@latest -w
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: pnpm
 
-      - name: Validate PR commits with commitlint
-        run: pnpm dlx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile
+
+      - name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
+        run: pnpm audit signatures
 
   migration-immutability:
     name: Migration immutability
@@ -63,8 +96,8 @@ jobs:
             exit 1
           fi
 
-  quality:
-    name: Lint and typecheck
+  check:
+    name: Check
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -78,18 +111,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26.x
-
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
           run_install: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: pnpm
+
       - name: Install dependencies
-        run: pnpm i
+        run: pnpm i --frozen-lockfile
 
       - name: Lint and format
         run: pnpm exec ultracite check

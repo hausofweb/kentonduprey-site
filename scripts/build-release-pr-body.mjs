@@ -9,6 +9,8 @@ if (!GITHUB_REPOSITORY) {
 }
 
 const [owner, repo] = GITHUB_REPOSITORY.split("/");
+
+// oxlint-disable-next-line sonarjs/no-os-command-from-path -- GitHub Actions script; git comes from the runner image's PATH
 const log = execFileSync("git", [
   "log",
   "--pretty=format:%H%x01%s",
@@ -20,6 +22,7 @@ const commits = log
   .filter(Boolean)
   .map((line) => {
     const [sha, subject] = line.split("\u0001");
+
     return { sha, subject };
   });
 
@@ -34,10 +37,13 @@ const getGithubLogin = async (sha) => {
         },
       }
     );
+
     if (!response.ok) {
       return null;
     }
+
     const data = await response.json();
+
     return data.author?.login ?? null;
   } catch {
     return null;
@@ -45,7 +51,7 @@ const getGithubLogin = async (sha) => {
 };
 
 const prLinkPattern = /\(#(?<prNumber>\d+)\)\s*$/u;
-const ticketPattern = /\[(?<ticketId>[A-Z]+-\d+)\]/gu;
+const ticketPattern = /\[(?<ticket>[A-Z]+-\d+)\]/gu;
 const linearOrg = "haus-of-web";
 
 const lines = await Promise.all(
@@ -54,8 +60,9 @@ const lines = await Promise.all(
     const authorTag = login ? `@${login}` : "unknown";
 
     const tickets = [...subject.matchAll(ticketPattern)].map(
-      (m) => m.groups.ticketId
+      (m) => m.groups.ticket
     );
+
     const fixesSuffix =
       tickets.length > 0
         ? ` (Fixes ${tickets
@@ -64,16 +71,21 @@ const lines = await Promise.all(
         : "";
 
     const match = subject.match(prLinkPattern);
+
     if (match) {
       const { prNumber } = match.groups;
+
       const title = subject
         .replace(prLinkPattern, "")
         .replaceAll(ticketPattern, "")
         .trim();
+
       return `- ${title} — #${prNumber}${fixesSuffix} — ${authorTag}`;
     }
+
     const shortSha = sha.slice(0, 7);
     const title = subject.replaceAll(ticketPattern, "").trim();
+
     return `- ${title} ([\`${shortSha}\`](https://github.com/${owner}/${repo}/commit/${sha}))${fixesSuffix} — ${authorTag}`;
   })
 );

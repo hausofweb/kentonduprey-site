@@ -79,7 +79,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.0",
   "prisma": {
     "schema": "packages/db/prisma/schema.prisma"
   }
