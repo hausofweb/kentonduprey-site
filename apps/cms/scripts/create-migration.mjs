@@ -16,7 +16,7 @@ const toKebabCase = (name) =>
 
 // Timestamp prefix (not an incrementing counter) so two branches creating a
 // migration off the same base don't collide on the same ID — matches the
-// convention used by packages/db/prisma/migrations.
+// convention used by packages/db/migrations.
 const timestampPrefix = () =>
   new Date().toISOString().replaceAll(NON_DIGIT, "").slice(0, 14);
 

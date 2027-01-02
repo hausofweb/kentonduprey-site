@@ -12,10 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # prisma.config.ts requires DATABASE_URL for the install-time
-    # `prisma generate`, which never connects to it.
-    env:
-      DATABASE_URL: postgresql://user:password@localhost:5432/db
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -82,12 +78,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # A merged migration's checksum is already recorded in every database's
-      # _prisma_migrations table, so editing it afterwards shows up as drift.
+      # A merged migration's hash is already part of every database's migration
+      # history, so editing it afterwards breaks `prisma db migrate`.
       # New changes belong in a new migration.
       - name: Check for edits to already-merged migrations
         run: |
-          CHANGED=$(git diff --name-only --diff-filter=MDR -M "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" -- 'packages/db/prisma/migrations/**/migration.sql')
+          CHANGED=$(git diff --name-only --diff-filter=MDR -M "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" -- 'packages/db/migrations/app/*/ops.json' 'packages/db/migrations/app/*/migration.json')
           if [ -n "$CHANGED" ]; then
             echo "The following already-merged migration file(s) were modified, deleted, or renamed:"
             echo "$CHANGED"
@@ -101,10 +97,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # prisma.config.ts requires DATABASE_URL for install-time and explicit
-    # `prisma generate`, neither of which connects to it.
-    env:
-      DATABASE_URL: postgresql://user:password@localhost:5432/db
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -128,7 +120,7 @@ jobs:
       - name: Lint and format
         run: pnpm exec ultracite check
 
-      - name: Generate Prisma client
+      - name: Emit Prisma contract
         run: pnpm --filter @kduprey/db generate
 
       - name: Typecheck

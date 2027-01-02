@@ -1,5 +1,4 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
-import { PrismaPlugin } from "@prisma/nextjs-monorepo-workaround-plugin";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isProduction = process.env.VERCEL_ENV === "production";
@@ -26,9 +25,7 @@ const nextConfig = withBundleAnalyzer({
   },
   reactStrictMode: false,
   webpack: (config, { isServer }) => {
-    if (isServer) {
-      config.plugins.push(new PrismaPlugin());
-    } else {
+    if (!isServer) {
       config.resolve.fallback.fs = false;
     }
     return config;

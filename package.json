@@ -41,7 +41,7 @@
     "ultracite": "8.4.1"
   },
   "lint-staged": {
-    "*": "ultracite fix --no-error-on-unmatched-pattern"
+    "*": "ultracite fix"
   },
   "commitlint": {
     "extends": [
@@ -82,8 +82,5 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.30.1",
-  "prisma": {
-    "schema": "packages/db/prisma/schema.prisma"
-  }
+  "packageManager": "pnpm@12.30.1"
 }

@@ -10,6 +10,9 @@
   ],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "resolveJsonModule": true,
     "strictNullChecks": true
   }
 }

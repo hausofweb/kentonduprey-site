@@ -20,12 +20,10 @@ export const POST = async (req: NextRequest) => {
       return new Response("Not allowed", { status: 400 });
     }
 
-    const res = await prisma.contactSubmission.create({
-      data: {
-        email,
-        message,
-        name,
-      },
+    const res = await prisma.orm.public.ContactSubmission.create({
+      email,
+      message,
+      name,
     });
 
     return NextResponse.json(res);

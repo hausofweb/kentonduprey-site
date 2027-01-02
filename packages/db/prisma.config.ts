@@ -1,18 +1,22 @@
+import {
+  defineConfig as orm,
+  postgres15,
+  postgresDriver,
+  prisma7Schema,
+} from "@prisma/orm-postgres/config";
 import { config } from "dotenv";
-import { defineConfig, env } from "prisma/config";
+import { definePrismaConfig } from "prisma/config";
 
 config({ path: [".env.local", ".env"] });
 
-interface Env {
-  DATABASE_URL: string;
-}
+const url = process.env.DATABASE_URL;
 
-export default defineConfig({
-  datasource: {
-    url: env<Env>("DATABASE_URL"),
-  },
-  migrations: {
-    path: "prisma/migrations",
-  },
-  schema: "prisma/schema.prisma",
+export default definePrismaConfig({
+  orm: orm({
+    contract: prisma7Schema("prisma/schema.prisma", {
+      requiredCapabilities: [...postgres15, ...postgresDriver],
+    }),
+    db: url ? { connection: url } : {},
+    output: "src/prisma",
+  }),
 });
