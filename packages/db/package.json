@@ -29,7 +29,7 @@
     "@kduprey/tsconfig": "workspace:*",
     "@types/node": "^26.6.6",
     "dotenv-cli": "^11.1.0",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.0",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2"
   },
