@@ -131,8 +131,6 @@ dist
 # turbo
 .turbo
 
-# prisma client
-packages/db/src/generated*
 *.tar.gz
 
 # claude code

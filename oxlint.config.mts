@@ -5,8 +5,8 @@ import react from "ultracite/oxlint/react";
 
 export const GENERATED_IGNORE_PATTERNS = [
   ".claude",
-  "packages/db/prisma/migrations",
-  "packages/db/src/generated",
+  "packages/db/migrations",
+  "packages/db/src/prisma",
 ];
 
 export default defineConfig({

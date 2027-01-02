@@ -1,34 +1,20 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { env } from "prisma/config";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
 
-import { PrismaClient } from "./generated/prisma/client";
-import type { Prisma } from "./generated/prisma/client";
+import type { Contract } from "./prisma/contract.d.ts";
+import contractJson from "./prisma/contract.json";
+
+export const contract = contractFromJson<Contract>(contractJson);
+
+const url = process.env.DATABASE_URL;
+
+const createClient = () => postgres({ contract, ...(url ? { url } : {}) });
 
 declare global {
-  var prisma: PrismaClient | undefined;
+  var prisma: ReturnType<typeof createClient> | undefined;
 }
 
-const connectionString = env("DATABASE_URL");
-
-export const prismaConfig: Prisma.PrismaClientOptions =
-  process.env.NODE_ENV === "production"
-    ? {
-        adapter: new PrismaPg({ connectionString }),
-        errorFormat: "minimal",
-
-        log: ["query", "info", "warn", "error"],
-      }
-    : {
-        adapter: new PrismaPg({ connectionString }),
-        errorFormat: "pretty",
-        log: ["query", "info", "warn", "error"],
-      };
-
-export const prisma =
-  global.prisma ||
-  new PrismaClient({
-    ...prismaConfig,
-  });
+export const prisma = global.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== "production") {
   global.prisma = prisma;

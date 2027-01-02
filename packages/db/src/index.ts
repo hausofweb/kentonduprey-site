@@ -1,2 +1,2 @@
-export { prisma } from "./client";
-export * from "./generated/prisma/client";
+export { contract, prisma } from "./client";
+export type { Contract } from "./prisma/contract.d.ts";

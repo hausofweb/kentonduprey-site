@@ -35,7 +35,6 @@
   "devDependencies": {
     "@babel/core": "^8.0.10",
     "@kduprey/tsconfig": "workspace:*",
-    "@prisma/nextjs-monorepo-workaround-plugin": "^7.10.1",
     "@storybook/nextjs": "^11.0.0",
     "@storybook/react": "^11.0.0",
     "@tailwindcss/postcss": "^4.3.3",
